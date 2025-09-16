@@ -1,0 +1,49 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: note-app
+    restart: unless-stopped
+    ports:
+      - "9000:9000"
+    environment:
+      APP_ENV: local
+      APP_DEBUG: true
+      APP_KEY: base64:fPV+ZItf0h+bSrGyocg1VUkf1BwpKO2BnNQEnfAQdps=
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: note_app
+      DB_USERNAME: postgres
+      DB_PASSWORD: password
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_CLIENT: phpredis
+    # volumes:
+    #   - ./:/var/www/html
+    depends_on:
+      - db
+      - redis
+
+  db:
+    image: postgres:15
+    container_name: note-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: note_app
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    container_name: note-redis
+    ports:
+      - "6379:6379"
+
+volumes:
+  pgdata:
